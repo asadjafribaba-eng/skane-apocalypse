@@ -1,0 +1,70 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Skåne Apocalypse</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { padding-block: 1.5rem; }
+    #unity-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #080a07; }
+    .play-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
+    .play-controls button { cursor: pointer; font: inherit; }
+    #status { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="./">SKÅNE<span> / </span>APOCALYPSE</a><a href="./#controls">Controls</a></header>
+  <main class="shell">
+    <h1 style="font-size:clamp(2rem,4vw,3.8rem); margin-block:.3rem 1rem;">Play Skåne Apocalypse</h1>
+    <p>Use a desktop browser with a keyboard and mouse. Press Esc to skip the cinematic.</p>
+    <div class="play-controls">
+      <button class="button" type="button" id="start" disabled>Start game</button>
+      <button class="button secondary" type="button" id="fullscreen" hidden>Full screen</button>
+      <p id="status" role="status">Preparing the game loader…</p>
+    </div>
+    <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="Skåne Apocalypse game"></canvas>
+  </main>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const start = document.getElementById("start");
+    const fullscreen = document.getElementById("fullscreen");
+    const status = document.getElementById("status");
+    const loader = document.createElement("script");
+    loader.src = "./skane-web.loader.js";
+    loader.onload = () => {
+      start.disabled = false;
+      status.textContent = "";
+    };
+    loader.onerror = () => {
+      status.textContent = "The game loader could not be downloaded. Reload the page to try again.";
+    };
+    document.head.appendChild(loader);
+
+    start.onclick = async () => {
+      start.disabled = true;
+      status.textContent = "Loading the game…";
+      try {
+        const game = await createUnityInstance(canvas, {
+          dataUrl: "./skane-web.data.unityweb",
+          frameworkUrl: "./skane-web.framework.js.unityweb",
+          codeUrl: "./skane-web.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Skåne Apocalypse",
+          productName: "Skåne Apocalypse",
+          productVersion: "0.1.0"
+        }, progress => {
+          status.textContent = "Loading the game… " + Math.round(100 * progress) + "%";
+        });
+        start.hidden = true;
+        status.textContent = "Click the game if keyboard or mouse input is inactive.";
+        fullscreen.hidden = false;
+        fullscreen.onclick = () => game.SetFullscreen(1);
+        canvas.focus();
+      } catch {
+        status.textContent = "The game could not start. Reload the page to try again.";
+      }
+    };
+  </script>
+</body>
+</html>
