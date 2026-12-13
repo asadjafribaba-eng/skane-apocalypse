@@ -14,7 +14,7 @@ if (release.windows) {
 }
 if (release.browser || release.windows) {
   note.textContent = [
-    release.browser && "Use a desktop browser for keyboard and mouse controls.",
+    release.browser && "Play with touch controls or a keyboard and mouse.",
     release.windows && "On Windows, extract the ZIP and open Skane Apocalypse.exe.",
   ].filter(Boolean).join(" ");
 }

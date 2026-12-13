@@ -7,7 +7,26 @@
   <link rel="stylesheet" href="styles.css">
   <style>
     main { padding-block: 1.5rem; }
-    #unity-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #080a07; }
+    #unity-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #080a07; touch-action: none; }
+    .game-exit { display: none; }
+    @media (pointer: coarse) {
+      body.game-running { overflow: hidden; overscroll-behavior: none; }
+      .game-running .game-frame {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        background: #080a07;
+      }
+      .game-running .game-exit {
+        display: block;
+        justify-self: end;
+        padding: .65rem max(1rem, env(safe-area-inset-right));
+        font-size: .9rem;
+      }
+      .game-running #unity-canvas { height: 100%; aspect-ratio: auto; }
+    }
     .play-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
     .play-controls button { cursor: pointer; font: inherit; }
     #status { margin: 0; }
@@ -17,13 +36,16 @@
   <header class="top"><a class="brand" href="./">SKÅNE<span> / </span>APOCALYPSE</a><a href="./#controls">Controls</a></header>
   <main class="shell">
     <h1 style="font-size:clamp(2rem,4vw,3.8rem); margin-block:.3rem 1rem;">Play Skåne Apocalypse</h1>
-    <p>Use a desktop browser with a keyboard and mouse. Choose Single Player or Multiplayer after the game loads. Press Esc to skip the cinematic.</p>
+    <p>Play with a keyboard and mouse or use the on-screen controls on a touchscreen. Drag the left pad to move and swipe the town to look around.</p>
     <div class="play-controls">
       <button class="button" type="button" id="start" disabled>Start game</button>
       <button class="button secondary" type="button" id="fullscreen" hidden>Full screen</button>
       <p id="status" role="status">Preparing the game loader…</p>
     </div>
-    <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="Skåne Apocalypse game"></canvas>
+    <div class="game-frame">
+      <a class="game-exit" href="./">Exit game</a>
+      <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="Skåne Apocalypse game"></canvas>
+    </div>
   </main>
   <script>
     const canvas = document.getElementById("unity-canvas");
@@ -31,7 +53,8 @@
     const fullscreen = document.getElementById("fullscreen");
     const status = document.getElementById("status");
     const loader = document.createElement("script");
-    loader.src = "./skane-coop-web-20261213.loader.js";
+    const release = "skane-touch-web-20261213";
+    loader.src = `./${release}.loader.js`;
     loader.onload = () => {
       start.disabled = false;
       status.textContent = "";
@@ -58,21 +81,23 @@
       const temporaryUrls = [];
       try {
         const [dataUrl, codeUrl] = await Promise.all([
-          assembleDownload(["./skane-coop-web-20261213.data.unityweb.part1", "./skane-coop-web-20261213.data.unityweb.part2"], temporaryUrls),
-          Promise.resolve("./skane-coop-web-20261213.wasm.unityweb"),
+          assembleDownload([`./${release}.data.unityweb.part1`, `./${release}.data.unityweb.part2`], temporaryUrls),
+          Promise.resolve(`./${release}.wasm.unityweb`),
         ]);
         const game = await createUnityInstance(canvas, {
           dataUrl,
-          frameworkUrl: "./skane-coop-web-20261213.framework.js.unityweb",
+          frameworkUrl: `./${release}.framework.js.unityweb`,
           codeUrl,
           streamingAssetsUrl: ".",
           companyName: "Skåne Apocalypse",
           productName: "Skåne Apocalypse",
-          productVersion: "0.2.0"
+          productVersion: "0.2.1",
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2)
         }, progress => {
           status.textContent = "Loading the game… " + Math.round(100 * progress) + "%";
         });
         start.hidden = true;
+        document.body.classList.add("game-running");
         status.textContent = "Click the game if keyboard or mouse input is inactive.";
         fullscreen.hidden = false;
         fullscreen.onclick = () => game.SetFullscreen(1);
