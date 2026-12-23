@@ -29,6 +29,13 @@
     }
     .play-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
     .play-controls button { cursor: pointer; font: inherit; }
+    .play-controls button:disabled { cursor: wait; opacity: .7; }
+    h1 { letter-spacing: -.03em; line-height: 1.1; }
+    @media (pointer: fine) {
+      .game-running main { width: min(1120px, calc(100% - 3rem), calc((100dvh - 8rem) * 16 / 9)); }
+      .game-running main > h1, .game-running main > p { display: none; }
+      .game-running .play-controls { margin-top: 0; }
+    }
     #status { margin: 0; }
   </style>
 </head>
@@ -36,11 +43,11 @@
   <header class="top"><a class="brand" href="./">SKÅNE<span> / </span>APOCALYPSE</a><a href="./#controls">Controls</a></header>
   <main class="shell">
     <h1 style="font-size:clamp(2rem,4vw,3.8rem); margin-block:.3rem 1rem;">Play Skåne Apocalypse</h1>
-    <p>Play with a keyboard and mouse or use the on-screen controls on a touchscreen. Drag the left pad to move and swipe the town to look around.</p>
+    <p>Choose New campaign to save your progress or Mission Select to practise. Use a keyboard and mouse for all nine missions. In town, you can also drag the touch pad to move and swipe to look around.</p>
     <div class="play-controls">
       <button class="button" type="button" id="start" disabled>Start game</button>
       <button class="button secondary" type="button" id="fullscreen" hidden>Full screen</button>
-      <p id="status" role="status">Preparing the game loader…</p>
+      <p id="status" role="status" aria-live="polite">Preparing the game loader…</p>
     </div>
     <div class="game-frame">
       <a class="game-exit" href="./">Exit game</a>
@@ -52,24 +59,57 @@
     const start = document.getElementById("start");
     const fullscreen = document.getElementById("fullscreen");
     const status = document.getElementById("status");
+    const controlsTip = "Click inside the game to use the keyboard and mouse.";
+    // Unity 6 requests mouse capture without observing the returned promise.
+    // A browser that declines capture should leave the game playable.
+    if (canvas.requestPointerLock) {
+      const capture = canvas.requestPointerLock.bind(canvas);
+      canvas.requestPointerLock = (...args) => {
+        const request = capture(...args);
+        request?.catch(error => {
+          console.warn("Mouse capture unavailable", error.name);
+          status.textContent = "Mouse capture is unavailable. Click the game to retry, or open it in a regular browser window.";
+        });
+        return request;
+      };
+      document.addEventListener("pointerlockchange", () => {
+        if (document.pointerLockElement === canvas) status.textContent = "Press Esc to release the mouse.";
+        else if (start.hidden) status.textContent = controlsTip;
+      });
+    }
     const loader = document.createElement("script");
-    const release = "skane-touch-web-20261213";
+    const release = "skane-nine-030";
     loader.src = `./${release}.loader.js`;
     loader.onload = () => {
       start.disabled = false;
-      status.textContent = "";
+      status.textContent = "Initial download · 83 MB. Videos load during the campaign.";
     };
     loader.onerror = () => {
       status.textContent = "The game loader could not be downloaded. Reload the page to try again.";
     };
     document.head.appendChild(loader);
 
-    async function assembleDownload(parts, temporaryUrls) {
-      const blobs = await Promise.all(parts.map(async part => {
-        const response = await fetch(part);
-        if (!response.ok) throw new Error(`Could not download ${part}`);
-        return response.blob();
-      }));
+    async function assembleDownload(file, count, temporaryUrls, progress) {
+      if (count === 1) return `./${release}.${file}`;
+      const parts = Array.from({length:count}, (_,i) => `./${release}.${file}.part${i+1}`);
+      const blobs = [];
+      for (const part of parts) {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const response = await fetch(part, {cache: attempt ? "reload" : "default"});
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const blob = await response.blob();
+            if (!blob.size) throw new Error("Empty part");
+            blobs.push(blob);
+            progress(blob.size);
+            break;
+          } catch (error) {
+            if (attempt === 2) throw new Error("Could not load " + part + " (" + error.message + ")");
+            status.textContent = "Retrying download…";
+            await new Promise(resolve => setTimeout(resolve, (attempt+1)*600));
+          }
+        }
+      }
       const url = URL.createObjectURL(new Blob(blobs, { type: "application/octet-stream" }));
       temporaryUrls.push(url);
       return url;
@@ -77,33 +117,40 @@
 
     start.onclick = async () => {
       start.disabled = true;
-      status.textContent = "Downloading the game…";
+      status.textContent = "Downloading the game (83 MB)…";
       const temporaryUrls = [];
+      let downloaded = 0;
+      const progress = bytes => {
+        downloaded += bytes;
+        status.textContent = "Downloading the game… " + Math.floor(downloaded / 1000000) + " of 83 MB";
+      };
       try {
         const [dataUrl, codeUrl] = await Promise.all([
-          assembleDownload([`./${release}.data.unityweb.part1`, `./${release}.data.unityweb.part2`], temporaryUrls),
-          Promise.resolve(`./${release}.wasm.unityweb`),
+          assembleDownload("data.unityweb", 9, temporaryUrls, progress),
+          assembleDownload("wasm.unityweb", 1, temporaryUrls, progress),
         ]);
         const game = await createUnityInstance(canvas, {
           dataUrl,
           frameworkUrl: `./${release}.framework.js.unityweb`,
           codeUrl,
-          streamingAssetsUrl: ".",
+          streamingAssetsUrl: new URL(".", location.href).href.replace(/\/$/, ""),
           companyName: "Skåne Apocalypse",
           productName: "Skåne Apocalypse",
-          productVersion: "0.2.1",
+          productVersion: "0.3.0",
           devicePixelRatio: Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2)
         }, progress => {
           status.textContent = "Loading the game… " + Math.round(100 * progress) + "%";
         });
         start.hidden = true;
         document.body.classList.add("game-running");
-        status.textContent = "Click the game if keyboard or mouse input is inactive.";
+        status.textContent = controlsTip;
         fullscreen.hidden = false;
         fullscreen.onclick = () => game.SetFullscreen(1);
         canvas.focus();
-      } catch {
-        status.textContent = "The game could not start. Reload the page to try again.";
+        canvas.scrollIntoView({block:"nearest",behavior:"instant"});
+      } catch (error) {
+        console.error(error);
+        status.textContent = "The game could not start. Check your connection and WebGL support, then reload or use the Windows download.";
         start.disabled = false;
       } finally {
         temporaryUrls.forEach(url => URL.revokeObjectURL(url));

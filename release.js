@@ -1,5 +1,4 @@
-﻿/* Add release URLs here after the game builds have been published. */
-const release = { browser: "play.html", windows: "https://github.com/asadjafribaba-eng/skane-apocalypse/releases/download/v0.1.0/Skane-Apocalypse-Windows.zip" };
+const release = { browser: "play.html?v=0.3.0", windows: "https://github.com/asadjafribaba-eng/skane-apocalypse/releases/download/v0.3.0/Skane-Apocalypse-Windows.zip" };
 const play = document.getElementById("browser-play");
 const download = document.getElementById("windows-download");
 const note = document.getElementById("release-note");
@@ -14,8 +13,7 @@ if (release.windows) {
 }
 if (release.browser || release.windows) {
   note.textContent = [
-    release.browser && "Play with touch controls or a keyboard and mouse.",
+    release.browser && "Version 0.3.0 · Nine missions. Saves stay on the device where you play.",
     release.windows && "On Windows, extract the ZIP and open Skane Apocalypse.exe.",
   ].filter(Boolean).join(" ");
 }
-

@@ -1,13 +1,17 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Skåne Apocalypse is a third-person Unity game. Take control of five survivors and fight your way to extraction in southern Sweden.">
+  <meta name="description" content="Lead five survivors across nine missions, from the evacuation of Skåne to a showdown with Queen Dioria in Sydney. Play in your browser or download for Windows.">
   <meta name="theme-color" content="#131711">
   <title>Skåne Apocalypse</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="release.js" defer></script>
+  <style>
+    .hero h1 { letter-spacing: -.032em; line-height: .98; font-size: clamp(2rem, min(8.5vw + 1.5rem, 13.5vw), 7.5rem); }
+    @media (max-width: 760px) { .hero h1 { font-size: min(12.8vw, 4.5rem); } }
+  </style>
+  <script src="release.js?v=0.3.0" defer></script>
 </head>
 <body>
   <header class="top">
@@ -21,18 +25,21 @@
       <div class="shell">
         <p class="eyebrow">Skåne, Sweden · 2027</p>
         <h1 id="title">Skåne<br><span>Apocalypse</span></h1>
-        <p class="lead">An alien invasion emptied the town. Take command of five survivors and get them to the evacuation helicopter.</p>
-        <a class="button" href="#play">Get the game <span aria-hidden="true">↓</span></a>
+        <p class="lead">Five survivors. Nine missions. Get your squad out of Skåne and take the fight to Queen Dioria in Sydney.</p>
+        <a class="button" href="#play">Play now <span aria-hidden="true">↓</span></a>
       </div>
     </section>
     <section class="section shell mission" id="mission">
       <div>
         <p class="eyebrow">The mission</p>
-        <h2>Get the squad out.</h2>
+        <h2>From Skåne to Sydney</h2>
       </div>
       <div>
-        <p>Escape through an abandoned Scandinavian town under alien occupation. Switch between five squad members, search for a rifle, and use an abandoned car to cross town. The car seats four, so plan how the whole squad will reach the pickup point.</p>
-        <p>Head north to the evacuation helicopter. The pickup zone protects characters who reach it.</p>
+        <p>In the first mission, five survivors need a ride to the helicopter. The wagon only seats four. Who goes first, and who covers the road?</p>
+        <p>Refuel at Björkhamn, spend your credits on new equipment and send Jari into the 2D vault. Then face three bridge knights with Ammar, infiltrate the port, link the relay and clear the city with Sualeh.</p>
+        <p>Command an army in Washington. In Sydney, switch between the five heroes to break Dioria’s shields and deliver the final strike.</p>
+        <p><strong>Solo campaign</strong> · Choose a named save, recover a previous checkpoint under Continue or practise any stage with Mission Select.</p>
+        <p><strong>Private multiplayer</strong> · Town co-op covers the first mission for 2–5 players. The duel and strategy modes each pit two players against each other.</p>
       </div>
     </section>
     <section class="section shell" id="squad">
@@ -40,24 +47,26 @@
       <h2>Five survivors</h2>
       <img class="squad-photo" src="the-squad.jpg" alt="The five champions together in artwork from the game's opening cinematic" loading="lazy" decoding="async">
       <ul class="roster">
-        <li><h3>Jari</h3><p>A scientist with a built-in arm cannon.</p></li>
-        <li><h3>Ammar</h3><p>Two samosas fuel brief, invincible transformations. While transformed, press Space near an alien to throw it.</p></li>
-        <li><h3>Ayaan2</h3><p>The squad’s strategist.</p></li>
-        <li><h3>Ayaan1</h3><p>The team’s problem solver.</p></li>
-        <li><h3>Sualeh</h3><p>A sports ace with a yellow plush suit.</p></li>
+        <li><h3>Jari</h3><p>A scientist with an arm cannon and two missiles for the escape.</p></li>
+        <li><h3>Ammar</h3><p>Eat a samosa to transform, then get close and throw an alien.</p></li>
+        <li><h3>Ayaan2</h3><p>Send a chess rook after a target and command the army in Washington.</p></li>
+        <li><h3>Ayaan1</h3><p>Sprint past patrols and steal the equipment needed to open the route.</p></li>
+        <li><h3>Sualeh</h3><p>Line up two sniper shots in town and take on the city sweep.</p></li>
       </ul>
     </section>
     <section class="section shell" id="controls">
-      <h2>Controls</h2>
+      <h2>Town controls</h2>
       <p><strong>Touchscreen.</strong> Drag the left pad to move, swipe the town to look around, and tap the on-screen action buttons. Tap a squad member at the top to switch in Single Player.</p>
       <h3>Keyboard and mouse</h3>
       <dl class="controls">
         <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move or drive</dd></div>
         <div><dt>Mouse</dt><dd>Look around</dd></div>
         <div><dt><kbd>Shift</kbd></dt><dd>Sprint</dd></div>
-        <div><dt><kbd>Space</kbd></dt><dd>Jump or use Ammar’s throw</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Jump on foot or brake while driving</dd></div>
         <div><dt><kbd>1</kbd>–<kbd>5</kbd> or <kbd>Tab</kbd></dt><dd>Switch characters</dd></div>
-        <div><dt><kbd>E</kbd></dt><dd>Pick up the rifle or enter and exit the car</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Interact, enter or exit the car, or activate a hero power</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Use a special attack, throw as transformed Ammar or pick up a passenger</dd></div>
+        <div><dt><kbd>F10</kbd></dt><dd>Open the campaign menu</dd></div>
         <div><dt>Left click</dt><dd>Fire the equipped rifle</dd></div>
         <div><dt><kbd>G</kbd></dt><dd>Drop the rifle</dd></div>
         <div><dt><kbd>Esc</kbd></dt><dd>Skip the cinematic or unlock the cursor</dd></div>
@@ -67,15 +76,15 @@
       <div class="play-panel">
         <p class="eyebrow">Skåne Apocalypse</p>
         <h2>Play the game</h2>
-        <p>Play in your browser with touch controls or a keyboard and mouse.</p>
+        <p>Use a keyboard and mouse for all nine missions. The opening mission also supports touch controls.</p>
         <div class="actions">
-          <a class="button" id="browser-play" hidden>Play in browser <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" id="windows-download" hidden>Download for Windows <span aria-hidden="true">↓</span></a>
+          <a class="button" id="browser-play" href="play.html?v=0.3.0">Play in browser <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" id="windows-download" href="https://github.com/asadjafribaba-eng/skane-apocalypse/releases/download/v0.3.0/Skane-Apocalypse-Windows.zip">Download for Windows <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="release-note" id="release-note">Public builds are pending.</p>
+        <p class="release-note" id="release-note">Version 0.3.0 · Extract the Windows ZIP before running Skane Apocalypse.exe.</p>
       </div>
     </section>
   </main>
-  <footer class="shell"><span>Skåne Apocalypse</span><span>Made in Unity · Jari’s 3D model generated with Tripo</span></footer>
+  <footer class="shell"><span>Skåne Apocalypse</span><span>Made in Unity · <a href="Credits.txt">Game credits</a></span></footer>
 </body>
 </html>
